@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>net-nats-broker — NATS Core Subject Trie &amp; Queue-Group Playground | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 3 — Networking &amp; Protocols</div>
+      <h1>net-nats-broker</h1>
+      <p class="subtitle">NATS Core wire-protocol message broker (<code>INFO</code>, <code>CONNECT</code>, <code>PUB</code>, <code>SUB</code>, <code>UNSUB</code>, <code>MSG</code>, <code>PING</code>/<code>PONG</code>) with hierarchical <code>*</code> / <code>&gt;</code> subject trie matching and queue-group load balancing in Go 1.27 WebAssembly.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting Go 1.27 WASM...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Publish Subject &amp; Active Trie Topology</span>
+        <span>TCP Port 4222 Wire</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-preset="eu-created">orders.eu.created (All + Queue)</button>
+        <button type="button" data-preset="us-created">orders.us.created (Skip EU Sub)</button>
+        <button type="button" data-preset="eu-refund">orders.eu.refund.v2 (Tail &gt; Only)</button>
+        <button type="button" data-preset="req-reply">Request-Reply (_INBOX.42)</button>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="pubSubject">PUB Subject</label>
+          <input id="pubSubject" type="text" value="orders.eu.created" />
+        </div>
+        <div class="field-group">
+          <label for="replyTo">Optional Reply-To Inbox</label>
+          <input id="replyTo" type="text" placeholder="_INBOX.reply01" value="" />
+        </div>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="burstCount">Messages Published</label>
+          <select id="burstCount">
+            <option value="1">1 Message</option>
+            <option value="4" selected>4 Messages (2:2 Queue Split)</option>
+            <option value="8">8 Messages (4:4 Queue Split)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="payloadText">Payload String</label>
+          <input id="payloadText" type="text" value='{"order_id":"ord-2026","region":"eu"}' />
+        </div>
+      </div>
+
+      <button id="pubBtn" type="button" class="btn-primary">Publish Through NATS Subject Trie</button>
+
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th>Connected Subscriber</th>
+            <th>Pattern</th>
+            <th>Queue Group</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>audit-tap(&gt;)</td><td><code>&gt;</code></td><td>— (Fan-Out)</td></tr>
+          <tr><td>eu-Analytics</td><td><code>orders.eu.&gt;</code></td><td>— (Fan-Out)</td></tr>
+          <tr><td>worker-1(q)</td><td><code>orders.*.created</code></td><td><code>billing-q</code></td></tr>
+          <tr><td>worker-2(q)</td><td><code>orders.*.created</code></td><td><code>billing-q</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Broker INFO Greeting &amp; Wire MSG Fan-Out</span>
+        <span id="fanoutBadge">Idle</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for Go WebAssembly runtime...</div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Published (PUB)</div>
+          <div id="mPub" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Delivered (MSG)</div>
+          <div id="mDeliv" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Active Subs</div>
+          <div id="mSubs" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Payload Bytes</div>
+          <div id="mBytes" class="metric-val">0</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/net-nats-broker">github.com/jmjlabs/net-nats-broker</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./wasm_exec.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
